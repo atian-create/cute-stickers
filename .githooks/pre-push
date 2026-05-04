@@ -1,0 +1,15 @@
+#!/bin/sh
+# Pre-push：先跑 npm run build（含 tsc --noEmit + vite build）
+# 有 TS 类型错 / 悬挂引用 / Vite 构建错 → 阻止 push，避免坏代码进 main（Cloudflare 会自动部署）。
+# 需要绕过：git push --no-verify
+
+echo "→ pre-push: npm run build"
+npm run build
+RC=$?
+if [ $RC -ne 0 ]; then
+  echo ""
+  echo "✗ Build failed. Push aborted. Fix the error or use 'git push --no-verify' to bypass."
+  exit $RC
+fi
+echo "✓ Build clean. Pushing..."
+exit 0
